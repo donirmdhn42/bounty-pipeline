@@ -21,7 +21,7 @@
   source (including Bugcrowd and YesWeHack JSON endpoints fetched
   live 2026-12-26), candidate JSON format, saved searches, no
   guessed policy URLs.
-- Self-use rule: loading this skill (plus companions) is mandatory
+- Usage: load this skill and its companions at session start
   at the start of any bounty session; ad-hoc work without it is a
   recorded process failure. Lessons integrate into the correct
   skill with repository/active sync, reload, identical check, and

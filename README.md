@@ -13,10 +13,9 @@ the companion exploit-researcher skill, which this skill invokes for
 every hunt; Solana/Move targets additionally use the
 solana-move-security companion.
 
-## Self-use rule
+## Usage
 
-Using this skill for bounty work is mandatory, not optional
-("pake skill itu wajib"). The first action of any bounty session is
+Load this skill at the start of bounty work. The first action of any bounty session is
 loading bounty-pipeline plus exploit-researcher (and
 solana-move-security when the platform fits). Working ad hoc without
 the skill loaded is a process failure and gets recorded in the daily

@@ -21,9 +21,9 @@ reimplementing it here.
 - Deciding whether a program may be tested, skipped, or escalated.
 - Producing a daily digest of operations.
 
-## Self-use standing rule
+## Usage
 
-Using the skills is mandatory — "pake skill itu wajib". Every
+Load the skills before bounty work. Every
 session, the first action is to load this skill and
 exploit-researcher, plus solana-move-security when the target is a
 Solana or Move program, then operate strictly from their loops. If
