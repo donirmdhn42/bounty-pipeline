@@ -50,3 +50,9 @@ could not be verified from a primary source, label it unverified in
 the record rather than smoothing it over. Vetting records are
 re-read before a hunt starts; a stale record is re-vetted, not
 trusted.
+
+A bounty page that predates a protocol sunset or major incident is
+not evidence the program still pays. Re-confirm active status after
+any wind-down announcement before auditing. Scope that names all
+deployed contracts without package IDs or public source is a coverage
+gap, not an auditable surface.
