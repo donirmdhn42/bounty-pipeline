@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-27
+
+- Stage-ownership map, small-batch backlog discipline,
+  deterministic-script policing, append-only candidate ledger,
+  and parallel docs/code/community feed tracking in core loop.
+
 ## 0.3.0 — 2026-12-26
 
 - Standard-library scripts: `check_tools.py` (tool groups +
