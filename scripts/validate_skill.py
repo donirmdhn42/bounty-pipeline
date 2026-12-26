@@ -7,8 +7,11 @@ Checks, based on the Agent Skills specification (https://agentskills.io/):
 - Frontmatter `name` is 1-64 chars of lowercase letters, numbers, and
   hyphens, and matches the repository directory name.
 - Frontmatter `description` is non-empty and at most 1024 characters.
-- Relative Markdown links in SKILL.md, README.md, and references/*.md
-  resolve to files that exist.
+- Relative Markdown links in SKILL.md, README.md, references/*.md,
+  templates/*.md, and examples/*.md resolve to files that exist.
+- Required references, templates, examples, and scripts exist.
+- JSON files under references/ and examples/ parse.
+- Python scripts under scripts/ compile.
 - No file in the repository is empty (excluding .git).
 
 Usage:
@@ -19,6 +22,8 @@ PASS/FAIL line per check and exits non-zero if any check fails. A missing
 SKILL.md or README.md is reported as a failure, not skipped silently.
 """
 
+import json
+import py_compile
 import re
 import sys
 from pathlib import Path
@@ -86,9 +91,10 @@ def check_skill_md(root, results):
 
 def check_links(root, results):
     sources = [root / "SKILL.md", root / "README.md"]
-    references = root / "references"
-    if references.is_dir():
-        sources.extend(sorted(references.glob("*.md")))
+    for sub in ("references", "templates", "examples"):
+        directory = root / sub
+        if directory.is_dir():
+            sources.extend(sorted(directory.glob("*.md")))
 
     for source in sources:
         label = f"links in {source.relative_to(root)}"
@@ -123,6 +129,73 @@ def check_no_empty_files(root, results):
                   "empty: " + ", ".join(empty) if empty else "all files non-empty")
 
 
+REQUIRED_FILES = [
+    "references/core-loop.md",
+    "references/program-discovery.md",
+    "references/vetting.md",
+    "references/ranking.md",
+    "references/state.md",
+    "references/state-schema.json",
+    "references/gates.md",
+    "references/scheduling.md",
+    "references/lifecycle.md",
+    "references/analytics.md",
+    "references/further-reading.md",
+    "templates/daily-digest.md",
+    "templates/program-queue.md",
+    "templates/vetting-record.md",
+    "examples/daily-digest-example.md",
+    "examples/queue-example.json",
+    "scripts/check_tools.py",
+    "scripts/queue.py",
+    "scripts/digest.py",
+    "scripts/discover.py",
+    "scripts/approvals.py",
+    "scripts/validate_skill.py",
+]
+
+
+def check_required_files(root, results):
+    missing = [rel for rel in REQUIRED_FILES if not (root / rel).is_file()]
+    results.check(not missing, "required files exist",
+                  "missing: " + ", ".join(missing) if missing
+                  else f"{len(REQUIRED_FILES)} required file(s) present")
+
+
+def check_json_files(root, results):
+    bad = []
+    checked = 0
+    for sub in ("references", "examples"):
+        directory = root / sub
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.json")):
+            checked += 1
+            try:
+                json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                bad.append(f"{path.relative_to(root)}: {exc}")
+    results.check(not bad, "JSON files parse",
+                  f"{checked} JSON file(s) checked"
+                  + ("; bad: " + "; ".join(bad) if bad else ""))
+
+
+def check_scripts_compile(root, results):
+    bad = []
+    checked = 0
+    scripts = root / "scripts"
+    if scripts.is_dir():
+        for path in sorted(scripts.glob("*.py")):
+            checked += 1
+            try:
+                py_compile.compile(str(path), doraise=True)
+            except py_compile.PyCompileError as exc:
+                bad.append(f"{path.name}: {exc.msg}")
+    results.check(not bad, "scripts compile",
+                  f"{checked} script(s) checked"
+                  + ("; bad: " + "; ".join(bad) if bad else ""))
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) > 1:
@@ -137,6 +210,9 @@ def main(argv=None):
     results = Results()
     check_skill_md(root, results)
     check_links(root, results)
+    check_required_files(root, results)
+    check_json_files(root, results)
+    check_scripts_compile(root, results)
     check_no_empty_files(root, results)
 
     if results.failures:
