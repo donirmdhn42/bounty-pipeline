@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the bounty-operator skill repository.
+"""Validate the bounty-pipeline skill repository.
 
 Checks, based on the Agent Skills specification (https://agentskills.io/):
 
