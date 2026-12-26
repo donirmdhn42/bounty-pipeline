@@ -110,3 +110,36 @@ and cooldowns, and leave the next cycle a resume point in state,
 not in memory. A long run of zero-finding days triggers the
 re-rank and widening procedure in [scheduling.md](scheduling.md),
 informed by [analytics.md](analytics.md).
+
+## 11. Stage ownership and batch discipline
+
+Map every stage of a cycle to an owner before work starts: human,
+AI, hybrid, or deterministic tool. Authorization, scope judgment,
+severity calls, and submission stay human-owned; discovery sweeps,
+candidate generation, and first-pass checks are AI-owned;
+validation and reporting are hybrid, with the human deciding what
+the evidence supports. Writing the ownership map down prevents the
+two common failures: agents silently making operator decisions,
+and humans re-doing machine work by hand.
+
+Work the ranked backlog in small approved batches rather than one
+unbounded queue. A batch is a named set of candidates with a
+stopping rule; when it closes, results feed re-ranking before the
+next batch opens. Only items that survive validation reach the
+operator as decisions — unproven candidates stay in state, not in
+the operator's inbox.
+
+Deterministic scripts police the swarm: state transitions, dedupe,
+approval surfacing, and digest generation run through the
+`scripts/` tooling, not through agent memory. Agents propose;
+scripts enforce the schema and gates. Hand-offs between stages are
+explicit artifacts (queue entry, vetting record, candidate ledger),
+never chat context alone. The candidate ledger is append-only:
+killed candidates stay recorded with the kill reason, so later
+cycles do not re-hunt dead ground and analytics keep an honest
+denominator.
+
+Track three feeds in parallel while a target is active: official
+docs and policy, code and releases, and community channels where
+the program posts changes. A change in any feed re-opens Fase 0
+for that target before further testing.
