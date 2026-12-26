@@ -40,7 +40,7 @@ Every cycle, in order, before any discovery or hunting:
    exploit-researcher, plus solana-move-security when the active
    or queued target is a Solana or Move program. If a required
    skill is not loaded, stop and load it; do not improvise the
-   loop from memory. Using the skills is mandatory, not optional.
+   loop from memory. Load the skills before starting the loop.
 3. **Pre-flight companion check.** Run
    `scripts/check_tools.py --preflight`. It verifies the
    exploit-researcher skill is installed next to this one and
