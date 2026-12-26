@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-26
+
+- Program discovery reference: legitimate platform, contest, and VDP
+  sources; daily/weekly/monthly cadence; dedupe against queue state;
+  paused-status cross-check against the program's own page; rate
+  limit and politeness rules. Operator preferences stay private —
+  the reference documents the pre-filter without its values.
+  Fictional example included.
+- Discovery step in the skill and core loop now links the reference.
+
 ## 0.1.0 — 2026-12-26
 
 Initial release.

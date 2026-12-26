@@ -52,7 +52,9 @@ Run the loop in order. Details in
 [references/core-loop.md](references/core-loop.md).
 
 1. **Discovery** — legitimate public sources only, read-only, deduped
-   against history.
+   against history. Sources, cadence, and the paused-status
+   cross-check are in
+   [references/program-discovery.md](references/program-discovery.md).
 2. **Pre-filter** — operator eligibility and reward preferences applied
    at ranking, supplied privately, before deep vetting.
 3. **Vetting (Fase 0)** — live policy, scope, rules, reward, identity
