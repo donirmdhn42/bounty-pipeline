@@ -10,7 +10,9 @@ Legitimate public sources only: established bounty platforms, audit
 contests, and public VDPs with a published scope. Read-only. Every
 candidate is deduped against the program queue and vetting history
 before it enters the pipeline; a program already vetted or hunted is
-not rediscovered as new.
+not rediscovered as new. Sources, cadence, rate limits, and the
+paused-status cross-check are specified in
+[program-discovery.md](program-discovery.md).
 
 Record for each candidate: name, source, policy URL, date found, and
 the one-line reason it might fit.
