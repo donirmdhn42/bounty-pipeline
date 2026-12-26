@@ -10,3 +10,7 @@ lessons-log.local.md
 __pycache__/
 *.pyc
 .DS_Store
+state/PAUSED
+state/pending-approvals.json
+state/archive.json
+state/saved-searches.json
