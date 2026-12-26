@@ -27,6 +27,63 @@ dorking for exposed assets, and anything that requires testing a
 target to learn whether a program exists. If a listing cannot be
 traced to a primary policy page, it does not enter the queue.
 
+## Concrete entry points
+
+Verified live 2026-12-26; re-verify before relying on any of them,
+and see [further-reading.md](further-reading.md) for notes.
+`scripts/discover.py --list-sources` prints this registry.
+
+| Source | Entry point | Form | How it is read |
+| --- | --- | --- | --- |
+| HackerOne | https://hackerone.com/directory/programs | HTML directory | Manual or browser read; the API (https://api.hackerone.com/use-cases/) is authenticated and program-scoped, not an open feed |
+| Bugcrowd | https://bugcrowd.com/engagements.json | Public JSON | `discover.py fetch --source bugcrowd`; brief page at https://bugcrowd.com/programs is the policy |
+| Intigriti | https://www.intigriti.com/programs | HTML list | Manual or browser read; distinguishes bounty from disclosure-only |
+| YesWeHack | https://api.yeswehack.com/programs | Public JSON | `discover.py fetch --source yeswehack`; list page https://yeswehack.com/programs |
+| Cantina | https://cantina.xyz/competitions | HTML list | Manual read; contest windows and pools on the page |
+| Sherlock | https://audits.sherlock.xyz | HTML list | Manual read; confirm current format and entry requirements |
+| disclose.io | https://directory.disclose.io | HTML database | Lead source only; trace to the program's own policy |
+
+Rules for every entry point: read-only, official pages and APIs
+only, platform terms respected, one pass per sweep. A JSON listing
+is a lead with a name and a pointer; it is never scope evidence.
+Where a listing gives no policy URL, the candidate is recorded
+with the name and source and the policy URL is filled in at
+vetting from the program's own page — never constructed by
+guessing a URL pattern.
+
+## Saved searches
+
+The daily sweep applies the operation's standing filters, kept in
+`state/saved-searches.json`:
+
+```json
+{"keywords": ["vault", "bridge"], "categories": ["contracts", "api"]}
+```
+
+Keywords match candidate names and taglines; categories match the
+queue category vocabulary. `discover.py --saved` applies them
+client-side after a fetch. Saved searches narrow attention; they
+are not the pre-filter. Operator eligibility and reward
+preferences stay in private configuration and are applied later,
+per the private-preferences section below — they are never encoded
+in saved searches that could be shared.
+
+## Candidate output format
+
+Discovery produces candidates in one shape, whether from
+`discover.py` or by hand:
+
+```json
+[{"name": "ExampleSwap", "source": "bugcrowd",
+  "policy_url": "https://bugcrowd.com/engagements/exampleswap",
+  "found_at": "2026-03-14", "reason": "new listing, contracts in scope"}]
+```
+
+`discover.py --add` feeds this into the queue as `candidate`
+entries with dedupe against queue and archive, reporting what was
+added and what was already known. Nothing in discovery authorizes
+testing; candidates wait for pre-filter and Fase 0 vetting.
+
 ## Cadence
 
 - **Daily, light.** Check platform feeds and saved searches for new

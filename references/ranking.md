@@ -42,3 +42,14 @@ are never recorded in shared state.
   vetting. Scores are dated; an old score is a hint, not a decision.
 - Ties break toward the cleaner scope and the shorter path to a
   validated result.
+
+## Analytics input
+
+Once the operation has outcome history, measured results adjust
+the factors above: acceptance rate and responsiveness per source
+and category, hunt hours per confirmed finding, reward actually
+received per hunt hour. `scripts/queue.py stats` computes them
+from state; [analytics.md](analytics.md) defines the metrics and
+the monthly retune discipline. Analytics are evidence for
+judgment, with sample sizes attached — never a formula that
+silently overrides a vetting record.

@@ -4,6 +4,17 @@ One cycle per operating day, continuous across days. The loop is a
 pipeline with gates, not a scanning schedule: most days are discovery,
 vetting, and one focused hunt.
 
+## 0. Startup
+
+Before the loop, every cycle: check the pause flag, load the
+skills (bounty-pipeline, exploit-researcher, and
+solana-move-security when the target platform fits), run the
+companion pre-flight, read queue state and pending approvals, and
+surface operator decisions first. The full sequence, trigger
+options, cooldowns, and failure handling are in
+[scheduling.md](scheduling.md). A cycle that cannot complete
+startup does not improvise; it records why and stops.
+
 ## 1. Discovery
 
 Legitimate public sources only: established bounty platforms, audit
@@ -39,6 +50,12 @@ Expected value across vetted programs, per [ranking.md](ranking.md).
 Re-rank when new programs pass vetting or when a hunt closes.
 
 ## 5. Hunt
+
+Pre-flight first: `scripts/check_tools.py --preflight` must confirm
+exploit-researcher is installed and loaded (and
+solana-move-security for Solana or Move targets). If a companion
+skill is missing, the hunt step stops and the operator is told;
+discovery and queue work may continue.
 
 Work the top-ranked program through the exploit-researcher skill:
 scope analysis, attack-surface mapping, hypothesis-driven testing,
@@ -76,9 +93,20 @@ validator pass, then sync repository and active skill copies,
 reload, and verify the two are identical. Reconcile any drift between
 the copies before integrating.
 
-## 9. Log and continue
+## 9. Post-submission tracking
 
-Close the day with a digest (template:
-[../templates/daily-digest.md](../templates/daily-digest.md)), update
-the queue, and respect rate limits and cooldowns before the next
-cycle.
+Submitted reports keep moving through triage, acceptance, and
+payment on their own timers. Each cycle checks acknowledgement
+and embargo clocks, records replies, and surfaces anything needing
+an operator decision. Procedure in [lifecycle.md](lifecycle.md).
+
+## 10. Log and continue
+
+Close the day with a digest generated from state by
+`scripts/digest.py` (template:
+[../templates/daily-digest.md](../templates/daily-digest.md)),
+operator decisions first. Update the queue, respect rate limits
+and cooldowns, and leave the next cycle a resume point in state,
+not in memory. A long run of zero-finding days triggers the
+re-rank and widening procedure in [scheduling.md](scheduling.md),
+informed by [analytics.md](analytics.md).

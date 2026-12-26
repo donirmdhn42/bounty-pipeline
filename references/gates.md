@@ -53,3 +53,30 @@ These hold regardless of program rules or operator enthusiasm:
 When a gate stops the loop, record in the daily log: the gate, the
 evidence, the decision needed, and what work continues meanwhile.
 Other targets proceed; a blocked target never blocks the operation.
+
+## Approval queue
+
+Gates only work if the decision reaches the operator without the
+operator having to watch the loop. Every gate stop creates an
+entry in `state/pending-approvals.json` via
+`scripts/approvals.py add`, with kind (`authorization`, `submit`,
+or `decision`), program, the exact decision needed, and a
+reference to the prepared material (final report text, vetting
+record, evidence). Queue entries blocked on a decision also carry
+an `approval_needed` marker.
+
+Surfacing rules:
+
+- The daily digest opens with pending approvals, before any other
+  section. `scripts/approvals.py list` prints the same queue on
+  demand.
+- An approval stays pending, and keeps surfacing, until the
+  operator resolves it. Age is shown; old approvals are a signal
+  to re-present the decision more clearly, not to act on it.
+- Resolving an entry records the operator's decision and date. It
+  executes nothing: a resolved submit approval still means the
+  operator sends; a resolved authorization still bounds testing
+  to the confirmed scope.
+- Automation prepares and surfaces. It never auto-submits, never
+  auto-authorizes, and never treats silence, an old approval, or
+  a similar past decision as approval for a new case.

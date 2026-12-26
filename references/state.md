@@ -1,51 +1,144 @@
 # Persistent state
 
-Operations span days, so state lives in files. Four records, each
-with a template in `templates/`.
+Operations span days, so state lives in files. The machine-readable
+records are JSON, written by the scripts in `scripts/`; the schema
+is [state-schema.json](state-schema.json). Markdown templates in
+`templates/` are for human-readable records (vetting, digest), not
+for state the scripts must parse.
+
+State lives in a local state directory (default `state/`, override
+with `--state-dir`). It contains operator-private material and is
+git-ignored. Public repositories hold methodology and fictional
+examples only.
+
+## Files
+
+- `state/queue.json` — the program queue, dedupe authority.
+- `state/pending-approvals.json` — decisions waiting on the
+  operator (see [gates.md](gates.md)).
+- `state/PAUSED` — operator pause flag; checked at every cycle
+  start (see [scheduling.md](scheduling.md)).
+- `state/archive.json` — pruned closed and skipped entries.
+- `state/saved-searches.json` — discovery filters (keywords and
+  categories), applied client-side by `scripts/discover.py`.
+- Vetting records, lessons log, daily log — Markdown, one file per
+  program or day, following the templates.
 
 ## Program queue
 
-Every candidate ever considered, one entry each:
+Every candidate ever considered, one entry each. Managed with
+`scripts/queue.py` (`init`, `add`, `list`, `show`, `update`,
+`validate`, `stats`, `prune`); hand-editing is possible but the
+script enforces dedupe and legal transitions, so prefer it.
 
-- Name, source, policy URL.
-- Status: candidate, vetted, queued, hunting, submitted, closed,
-  skipped.
-- Score and the date it was scored.
-- Reason for the current status, specific enough that a future
-  session does not re-litigate it.
-- History notes: vetting date, hunt dates, submission references,
-  outcome.
+Entry fields: id (slug), name, source, policy URL, organization,
+category, status, score and scored date, reason for the current
+status, found and updated dates, history (dated events), hunt
+window and hours, findings funnel counts, submission record
+(reference, dates, timers, outcome, reward), and an
+`approval_needed` marker when an operator decision blocks the
+entry. Extra fields are preserved by the scripts.
 
-The queue is the dedupe authority. Discovery checks it before adding
-anything.
+Dedupe identity is the normalized name, policy URL, and
+organization. Adding a duplicate is refused with a pointer to the
+existing entry; a known program re-enters only on a material
+change recorded in its existing entry.
+
+## State machine
+
+```text
+candidate -> vetted -> queued -> hunting -> submitted -> triaging
+          -> accepted -> paid -> closed
+                     \-> rejected -> closed
+skipped and blocked are reachable as shown below; closed and
+skipped re-enter only as candidate on a material change.
+```
+
+Legal transitions, each requiring a recorded reason and, where the
+step is a gate, the operator's decision first:
+
+| From | To | Evidence required |
+| --- | --- | --- |
+| candidate | vetted | Fase 0 record with pass outcome |
+| candidate | skipped | Skip reason (paused, pre-filter, out of fit) |
+| vetted | queued | Score and scored date |
+| vetted | skipped | Reason found after vetting |
+| queued | hunting | Pre-flight passed, authorization settled |
+| queued | vetted | Re-rank or stale vetting, re-vet first |
+| hunting | submitted | Operator sent the report; reference and timers recorded |
+| hunting | queued | Hunt paused deliberately, resume point noted |
+| hunting | closed | Nil result with coverage recorded, lessons gate filled |
+| submitted | triaging | Program replied or moved the report |
+| submitted / triaging | accepted | Program decision recorded |
+| submitted / triaging | rejected | Rejection reason recorded verbatim |
+| accepted | paid | Value received, amount and currency |
+| accepted / rejected / paid | closed | Final record complete |
+| rejected | triaging | Operator-approved appeal reply sent |
+| any active state | blocked | Blocker named: gate, error, missing tool, conflict |
+| blocked | previous or next state | Blocker resolved, resolution recorded |
+| skipped / closed | candidate | Material change, recorded with date |
+
+`scripts/queue.py update` refuses transitions outside this table.
+A refusal means the record is wrong or the step is being skipped;
+fix the record or take the step, do not force the file.
+
+## Pending approvals
+
+`state/pending-approvals.json`, managed with
+`scripts/approvals.py`. Each entry: kind (`authorization`,
+`submit`, or `decision`), program, the exact decision needed,
+evidence or prepared material reference, created date, status.
+Resolving an entry records the operator's decision; it executes
+nothing. The digest surfaces pending approvals first, every day,
+until resolved.
 
 ## Vetting records
 
 One per program that reached Fase 0, following
 [../templates/vetting-record.md](../templates/vetting-record.md).
-The record carries the evidence and the outcome, so a skip decision
-can be audited later.
+The record carries the evidence and the outcome, so a skip
+decision can be audited later.
 
 ## Lessons log
 
 Generalized lessons captured the moment they are learned, with no
-target detail, no identifiers, and no payloads. Integration into the
-skills happens at target close, after a disclosure audit. A lesson
-that cannot be generalized without naming a target stays local.
+target detail, no identifiers, and no payloads. Integration into
+the skills happens at target close, after a disclosure audit. A
+lesson that cannot be generalized without naming a target stays
+local.
 
 ## Daily log
 
-One digest per operating day, following
-[../templates/daily-digest.md](../templates/daily-digest.md):
-what was discovered, vetted, hunted, validated, submitted, and
-closed, plus blockers and the next step. Honest zeros included.
+One digest per operating day, generated by `scripts/digest.py`
+from state and finished by hand where judgment is needed,
+following [../templates/daily-digest.md](../templates/daily-digest.md):
+operator decisions first, then discovery, vetting, hunt,
+validation, submissions and timers, analytics, lessons, next step.
+Honest zeros included.
+
+## Queue hygiene at scale
+
+The queue only grows; that is the point of a dedupe authority, but
+it must stay readable.
+
+- Monthly, run `scripts/queue.py prune --days 180 --dry-run`,
+  review, then prune for real: closed and skipped entries older
+  than the window move to `state/archive.json`. Dedupe checks the
+  archive too, so pruned programs are not rediscovered as new.
+- Entries with a permanent skip reason stay skipped; housekeeping
+  re-checks only reasons that could have changed.
+- When the queued backlog is large, ranking discipline matters
+  more, not less: one active hunt, re-rank on close, stale scores
+  treated as hints. A big queue is not a reason to hunt in
+  parallel.
 
 ## Storage rules
 
 - State containing operator-private material stays in local,
-  git-ignored configuration or private storage. Public repositories
-  hold methodology and fictional examples only.
-- Entries are dated. Corrections append; they do not rewrite history
-  silently.
-- Before each session, read the queue and the last daily log. Before
-  ending, update both.
+  git-ignored storage. Preference values are never written into
+  queue entries, vetting records, or digests; a pre-filter skip
+  records only the neutral reason.
+- Entries are dated. Corrections append to history; they do not
+  rewrite it silently.
+- Before each session, read the queue, pending approvals, and the
+  last daily log. Before ending, update all three.
