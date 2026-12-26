@@ -1,5 +1,9 @@
 # Daily digest — 2026-03-14 (fictional example)
 
+## Needs operator decision
+- decision — ExampleSwap — approve draft reply with version detail
+  for the triage question — waiting since 2026-03-14
+
 ## Discovery
 - Candidates found: 4 (two platform listings, one audit contest,
   one public VDP)
