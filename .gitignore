@@ -1,0 +1,12 @@
+# Operator-private configuration and state — never commit
+operator-config.*
+*.local.md
+state/
+queue/
+daily-log/
+lessons-log.local.md
+
+# Tooling noise
+__pycache__/
+*.pyc
+.DS_Store
