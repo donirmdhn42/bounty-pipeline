@@ -1,5 +1,9 @@
 # Daily digest — YYYY-MM-DD
 
+## Needs operator decision
+- <approval kind — program — decision needed — waiting since date>
+  or none
+
 ## Discovery
 - Candidates found: <n> (sources: <list>)
 - Deduped against queue: <n> already known
@@ -22,7 +26,9 @@
 
 ## Submissions
 - Sent by operator: <program, reference, date> or none
-- Awaiting reply: <program, since when>
+- Awaiting reply: <program, since when, ack due date, overdue?>
+- Triage movement: <program — submitted/triaging/accepted/rejected/paid>
+- Embargo: <program, embargo until date, expiring soon?>
 
 ## Gates and blockers
 - <gate, evidence, decision needed> or none
