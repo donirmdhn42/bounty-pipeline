@@ -1,4 +1,4 @@
-# bounty-operator
+# bounty-pipeline
 
 A skill for running bug bounty operations across many programs over
 many days: discovery from legitimate sources, Fase 0 vetting before

@@ -1,10 +1,10 @@
 ---
-name: bounty-operator
+name: bounty-pipeline
 description: Daily autonomous bug bounty operations across many programs — program discovery from legitimate sources, pre-filtering, Fase 0 vetting, expected-value ranking, persistent queue and lesson state, independent validation gates, and operator-gated submission. Orchestrates the exploit-researcher skill for per-target methodology instead of duplicating it. Use when running a recurring bounty operation, scouting or ranking programs, maintaining a program queue, or producing a daily operations digest.
 license: MIT
 ---
 
-# Bounty Operator
+# Bounty Pipeline
 
 An operating loop for running bug bounty work across many programs over
 many days. This skill decides *which* program to work, *whether* it may
